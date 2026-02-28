@@ -1,0 +1,176 @@
+[
+  {
+    "name": "symbol",
+    "type": "String",
+    "isQueryable": "true",
+    "isSearchable": "true",
+    "isRetrievable": "true",
+    "labels": ["title"]
+  },
+  {
+    "name": "companyName",
+    "type": "String",
+    "isQueryable": "true",
+    "isSearchable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "exchange",
+    "type": "String",
+    "isQueryable": "true",
+    "isSearchable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "searchSymbolMatches",
+    "type": "String",
+    "isSearchable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "searchNameMatches",
+    "type": "String",
+    "isSearchable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "sector",
+    "type": "String",
+    "isQueryable": "true",
+    "isSearchable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "industry",
+    "type": "String",
+    "isQueryable": "true",
+    "isSearchable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "price",
+    "type": "Double",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "change",
+    "type": "Double",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "changePercent",
+    "type": "Double",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "marketCap",
+    "type": "String",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "ceo",
+    "type": "String",
+    "isQueryable": "true",
+    "isSearchable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "website",
+    "type": "String",
+    "isRetrievable": "true",
+    "labels": ["url"]
+  },
+  {
+    "name": "lastUpdated",
+    "type": "DateTime",
+    "isRetrievable": "true",
+    "labels": ["lastModifiedDateTime"]
+  },
+  {
+    "name": "priceHistory",
+    "type": "String",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "reportPeriod",
+    "type": "String",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "reportDate",
+    "type": "String",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "revenue",
+    "type": "String",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "grossProfit",
+    "type": "String",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "operatingIncome",
+    "type": "String",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "netIncome",
+    "type": "String",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "totalAssets",
+    "type": "String",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "totalLiabilities",
+    "type": "String",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "totalEquity",
+    "type": "String",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "operatingCashFlow",
+    "type": "String",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "investingCashFlow",
+    "type": "String",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "financingCashFlow",
+    "type": "String",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "freeCashFlow",
+    "type": "String",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  }
+]

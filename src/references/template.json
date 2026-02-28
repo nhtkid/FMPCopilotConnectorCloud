@@ -1,0 +1,109 @@
+{
+  "type": "AdaptiveCard",
+  "version": "1.3",
+  "body": [
+    {
+      "type": "ColumnSet",
+      "columns": [
+        {
+          "type": "Column",
+          "width": "auto",
+          "items": [
+            {
+              "type": "Image",
+              "url": "https://searchuxcdn.blob.core.windows.net/designerapp/images/DefaultMRTIcon.png",
+              "size": "Small",
+              "horizontalAlignment": "Center",
+              "altText": "Stock icon"
+            }
+          ],
+          "height": "stretch"
+        },
+        {
+          "type": "Column",
+          "width": "stretch",
+          "spacing": "Medium",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "[${companyName}](${website}) (${symbol})",
+              "color": "Accent",
+              "size": "Medium",
+              "weight": "Bolder",
+              "wrap": true
+            },
+            {
+              "type": "TextBlock",
+              "text": "${exchange}  •  Last updated {{DATE(${lastUpdated},SHORT)}}",
+              "spacing": "Small",
+              "isSubtle": true,
+              "$when": "${lastUpdated!=''}"
+            },
+            {
+              "type": "ColumnSet",
+              "spacing": "Medium",
+              "columns": [
+                {
+                  "type": "Column",
+                  "width": "auto",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "$${price}",
+                      "size": "ExtraLarge",
+                      "weight": "Bolder"
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "width": "auto",
+                  "spacing": "Small",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "▲ ${change} (${changePercent}%)",
+                      "color": "Good",
+                      "weight": "Bolder",
+                      "$when": "${change >= 0}"
+                    },
+                    {
+                      "type": "TextBlock",
+                      "text": "▼ ${change} (${changePercent}%)",
+                      "color": "Attention",
+                      "weight": "Bolder",
+                      "$when": "${change < 0}"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "FactSet",
+              "spacing": "Medium",
+              "facts": [
+                {
+                  "title": "Sector",
+                  "value": "${sector}"
+                },
+                {
+                  "title": "Industry",
+                  "value": "${industry}"
+                },
+                {
+                  "title": "Market Cap",
+                  "value": "$${marketCap}"
+                },
+                {
+                  "title": "CEO",
+                  "value": "${ceo}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json"
+}

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Power Platform Custom Connector vs Copilot Connector</title>
+  </head>
+  <body>
+    <h1>Power Platform Custom Connector vs Copilot Connector (formerly “Graph connector”): choosing the right external knowledge path</h1>
+
+    <p>
+      When you want Microsoft 365 Copilot to use data that lives outside Microsoft 365, there are (at least) two common paths:
+    </p>
+
+    <ul>
+      <li>
+        <strong>Power Platform Custom Connector</strong>: great when Copilot/agents need to <strong>call an API to perform an action</strong>
+        (create/update something, run a workflow, fetch a live value on demand). It’s “tool invocation” oriented.
+      </li>
+      <li>
+        <strong>Copilot connector (Microsoft Graph External Connectors)</strong>: best when you want external data to become
+        <strong>discoverable knowledge</strong> inside the Microsoft 365 ecosystem—<strong>indexed</strong>, <strong>searchable</strong>, and
+        <strong>permission-trimmed</strong>—so Copilot can ground answers on it like any other enterprise content.
+      </li>
+    </ul>
+
+    <p>
+      For this project, we wanted the second outcome: bring an external dataset into Microsoft 365 as external knowledge, then
+      showcase different ways to consume it.
+    </p>
+
+    <p><strong>[SCREENSHOT PLACEHOLDER: a one-slide comparison table of “Custom Connector vs Copilot connector”]</strong></p>
+
+    <hr />
+
+    <h2>What we built</h2>
+
+    <p>
+      We created a <strong>Copilot connector</strong> using <strong>Microsoft 365 Agents Toolkit (TeamsFx) in VS Code</strong>, and deployed it as
+      an <strong>Azure Function App</strong>. Our connector ingests data from <strong>Financial Modeling Prep (FMP) APIs</strong>, transforms it into
+      <strong>Microsoft Graph External Items</strong>, attaches an <strong>ACL</strong>, and publishes it to an <strong>External Connection</strong>.
+    </p>
+
+    <p>High-level flow (also captured in our repo diagram):</p>
+
+    <ol>
+      <li><strong>Fetch</strong> data from FMP APIs</li>
+      <li><strong>Transform</strong> it into a Graph External Item shape (content + properties)</li>
+      <li><strong>Apply ACL</strong> so only the intended audience can see results</li>
+      <li><strong>Ingest</strong> into Microsoft Graph External Connectors</li>
+      <li><strong>Consume</strong> it from Microsoft 365 Copilot experiences</li>
+    </ol>
+
+    <p><strong>[SCREENSHOT PLACEHOLDER: architecture diagram]</strong></p>
+
+    <hr />
+
+    <h2>How we implemented it (repo-backed)</h2>
+
+    <h3>1) Azure Functions as the ingestion engine</h3>
+
+    <p>We used Azure Functions (Node.js, v4 programming model) as a scheduled ingestion service:</p>
+
+    <ul>
+      <li>A “connection deployment” function ensures the external connection exists and is correctly configured.</li>
+      <li>A <strong>full crawl</strong> can re-ingest everything when needed.</li>
+      <li>An <strong>incremental crawl</strong> refreshes only what changed.</li>
+    </ul>
+
+    <p>In this repo those entry points live in:</p>
+
+    <ul>
+      <li>
+        <strong>src/functions/connections.ts</strong> (timer triggers + dev-only HTTP triggers such as <strong>/api/deploy</strong>,
+        <strong>/api/crawl</strong>, <strong>/api/clear</strong>, <strong>/api/retract</strong>)
+      </li>
+    </ul>
+
+    <p>
+      Why Functions? It’s a clean fit for “crawl → transform → ingest” jobs, and M365 Agents Toolkit makes
+      provisioning/deployment much smoother than hand-rolling Azure + Entra resources.
+    </p>
+
+    <p><strong>[SCREENSHOT PLACEHOLDER: Azure Portal → Function App → functions list]</strong></p>
+
+    <h3>2) External Connection, schema, and the search result experience</h3>
+
+    <p>A Copilot connector is not just “dumping JSON.” Two design steps matter:</p>
+
+    <ul>
+      <li>
+        <strong>Schema</strong>: decide what fields you want to query, filter, and display. We keep the schema definition in
+        <strong>src/references/schema.json</strong> and deploy/validate it through <strong>src/schema.ts</strong>.
+      </li>
+      <li>
+        <strong>Result template</strong>: decide how results appear in Microsoft Search / Copilot. We use an Adaptive Card template
+        in <strong>src/references/template.json</strong> and apply it via <strong>setSearchSettings</strong> in <strong>src/connection.ts</strong>.
+      </li>
+    </ul>
+
+    <p><strong>[SCREENSHOT PLACEHOLDER: M365 Admin Center → Search &amp; intelligence → Connectors → connection details]</strong></p>
+    <p><strong>[SCREENSHOT PLACEHOLDER: Copilot Chat showing a connector result card]</strong></p>
+
+    <h3>3) Transforming source items into Graph External Items</h3>
+
+    <p>We represent the source data internally, then map it to the Graph External Item contract:</p>
+
+    <ul>
+      <li>Transform: <strong>src/custom/getExternalItemFromItem.ts</strong></li>
+      <li>
+        Ingest loop: <strong>src/ingest.ts</strong> (writes items with <strong>PUT /external/connections/{id}/items/{itemId}</strong>)
+      </li>
+    </ul>
+
+    <p>This is where we control:</p>
+
+    <ul>
+      <li><strong>Item IDs</strong> (stable, deterministic)</li>
+      <li><strong>Content</strong> (what Copilot can ground on)</li>
+      <li><strong>Properties</strong> (metadata for the schema)</li>
+    </ul>
+
+    <h3>4) Permission trimming with ACLs</h3>
+
+    <p>Indexing is only half the story—<strong>security trimming</strong> is the other half.</p>
+
+    <p>
+      We attach an ACL to each external item so results only show up for authorized users. In our sample we used a
+      <strong>group-based grant</strong>:
+    </p>
+
+    <ul>
+      <li>ACL shaping: <strong>src/custom/getAclFromItem.ts</strong></li>
+      <li>Configured via <strong>CONNECTOR_ACL_GROUP_ID</strong></li>
+    </ul>
+
+    <p>This makes it practical to demo “the same query” yielding different results depending on who asks.</p>
+
+    <hr />
+
+    <h2>Three ways we consumed the same external knowledge</h2>
+
+    <p>We showcased three consumption paths (not all are represented in code, but they all used the same indexed external content):</p>
+
+    <ol>
+      <li>
+        <strong>Copilot Chat</strong>: end users ask questions and Copilot grounds responses with connector results (once the connector
+        is enabled to appear in results in the tenant).
+      </li>
+      <li>
+        <strong>Customized Agent (Declarative Agent)</strong>: an agent experience that can explicitly use the connector-backed content
+        source for grounded answers.
+      </li>
+      <li><strong>Researcher</strong>: a research-style workflow where grounding on indexed enterprise content becomes especially valuable.</li>
+    </ol>
+
+    <p>
+      The main takeaway: once you’ve indexed external knowledge via a Copilot connector, you can reuse it across multiple
+      Copilot experiences without rebuilding the data plumbing.
+    </p>
+
+    <hr />
+
+    <h2>Issues we hit (and how we solved them)</h2>
+
+    <h3>1) Admin consent &amp; permissions (401/403)</h3>
+
+    <p><strong>Symptom:</strong> connection creation / ingestion fails with 401/403 because the Graph app permissions haven’t received tenant-wide admin consent.</p>
+
+    <p><strong>Mitigation we implemented:</strong></p>
+    <ul>
+      <li>Clear “admin consent” guidance in the workflow.</li>
+      <li>A retry loop so you can grant consent and let the run continue.</li>
+      <li>A helper script: <strong>scripts/admin-consent.js</strong></li>
+    </ul>
+
+    <p><strong>Lesson:</strong> treat consent as a first-class setup step in any connector project—especially when demoing to a fresh dev tenant.</p>
+
+    <h3>2) Schema changes are not “just a redeploy”</h3>
+
+    <p><strong>Symptom:</strong> schema drift/mismatch when iterating on fields or display.</p>
+
+    <p><strong>Mitigation we implemented:</strong></p>
+    <ul>
+      <li>Schema deployment + validation in <strong>src/schema.ts</strong></li>
+      <li>A specific <strong>SchemaMismatchError</strong> path so developers see what changed</li>
+    </ul>
+
+    <p><strong>Lesson:</strong> finalize schema early, and build a predictable “schema evolution” workflow (in dev, sometimes recreating the connection is the quickest path).</p>
+
+    <h3>3) Throttling / rate limits (429)</h3>
+
+    <p><strong>Symptom:</strong> source API throttling (429) during crawl.</p>
+
+    <p><strong>Mitigation we implemented:</strong></p>
+    <ul>
+      <li>Exponential backoff and retry in the FMP fetch helper (<strong>src/custom/getAllItemsFromAPI.ts</strong>)</li>
+      <li>A simple daily API call budget guard</li>
+      <li>Incremental logic that skips expensive follow-up calls if the latest quote hasn’t changed since the last crawl</li>
+    </ul>
+
+    <p><strong>Lesson:</strong> incremental design is both a cost and reliability feature, not just an optimization.</p>
+
+    <h3>4) Incremental crawl state in the cloud</h3>
+
+    <p><strong>Symptom:</strong> tracking <strong>lastCrawl</strong> is easy locally, but can be fragile in cloud deployments (redeployments/scale-out can reset local filesystem state).</p>
+
+    <p><strong>What we did:</strong> we kept state simple for the demo (<strong>src/services/crawlService.ts</strong> persists to <strong>tmp/lastCrawl.json</strong>).</p>
+
+    <p><strong>Lesson:</strong> for production, move incremental state to durable storage (Blob/Table/Cosmos DB) so crawl behavior is consistent across instances.</p>
+
+    <hr />
+
+    <h2>What we learned</h2>
+
+    <ul>
+      <li>Choose <strong>Custom Connector</strong> when you need <strong>actions/tools</strong>; choose a <strong>Copilot connector</strong> when you need <strong>searchable, reusable knowledge</strong> inside M365.</li>
+      <li>Treat <strong>schema + result template</strong> as product design, not plumbing.</li>
+      <li><strong>ACLs</strong> are essential: permission trimming is what makes external knowledge safe.</li>
+      <li>Plan for real-world ops early: <strong>admin consent</strong>, <strong>429 handling</strong>, and <strong>durable incremental state</strong>.</li>
+      <li>Once indexed, the same external knowledge can power multiple experiences: <strong>Copilot Chat</strong>, <strong>Customized Agents</strong>, and <strong>Researcher</strong>.</li>
+    </ul>
+
+    <hr />
+
+    <h3>References (Microsoft Learn)</h3>
+
+    <ul>
+      <li><a href="https://learn.microsoft.com/graph/connecting-external-content-connectors-overview">Copilot connectors overview</a></li>
+      <li><a href="https://learn.microsoft.com/graph/api/resources/connectors-api-overview?view=graph-rest-1.0">Connectors API overview</a></li>
+      <li><a href="https://learn.microsoft.com/graph/api/externalconnectors-externalconnection-put-items?view=graph-rest-1.0">Create/update external items (PUT items)</a></li>
+      <li><a href="https://learn.microsoft.com/graph/connecting-external-content-manage-items#access-control-list">Manage items + ACL</a></li>
+    </ul>
+
+    <p><strong>[SCREENSHOT PLACEHOLDER: “Include connector results” toggle in M365 Admin Center]</strong></p>
+  </body>
+</html>
